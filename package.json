@@ -1,0 +1,11 @@
+{
+  "name": "youtube-audio-downloader",
+  "version": "1.0.0",
+  "description": "Download audio from YouTube videos",
+  "main": "download.js",
+  "scripts": {
+    "start": "node download.js"
+  },
+  "dependencies": {
+  }
+}
