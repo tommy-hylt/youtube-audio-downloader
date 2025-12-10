@@ -1,6 +1,7 @@
 const { exec } = require('child_process');
 const path = require('path');
 const util = require('util');
+const fs = require('fs');
 
 const execPromise = util.promisify(exec);
 
@@ -29,18 +30,28 @@ async function downloadAudio(url) {
       }
     }
 
-    const outputTemplate = path.join(__dirname, '%(title)s.%(ext)s');
+    // Create audios directory if it doesn't exist
+    const audiosDir = path.join(__dirname, 'audios');
+    if (!fs.existsSync(audiosDir)) {
+      fs.mkdirSync(audiosDir);
+      console.log('Created "audios" directory');
+    }
+
+    // Output template
+    const outputTemplate = path.join(audiosDir, '%(title)s.%(ext)s');
 
     console.log(`\nDownloading audio from: ${url}`);
-    console.log('Output directory:', __dirname);
+    console.log('Output directory:', audiosDir);
+    console.log('Note: Supports both single audios and playlists\n');
 
     // Use yt-dlp to download audio only (no re-encoding, downloads as-is in m4a/mp4 container)
-    const command = `"${ytdlpCommand}" -f "bestaudio[ext=m4a]/bestaudio" -o "${outputTemplate}" "${url}"`;
+    // --yes-playlist ensures playlists are downloaded fully
+    const command = `"${ytdlpCommand}" -f "bestaudio[ext=m4a]/bestaudio" --yes-playlist -o "${outputTemplate}" "${url}"`;
 
-    console.log('\nDownloading...\n');
+    console.log('Downloading...\n');
 
     const { stdout, stderr } = await execPromise(command, {
-      maxBuffer: 10 * 1024 * 1024 // 10MB buffer
+      maxBuffer: 50 * 1024 * 1024 // 50MB buffer for playlist output
     });
 
     if (stdout) console.log(stdout);
@@ -61,8 +72,10 @@ async function downloadAudio(url) {
 const url = process.argv[2];
 
 if (!url) {
-  console.log('Usage: node download.js <YouTube URL>');
-  console.log('Example: node download.js "https://www.youtube.com/watch?v=dQw4w9WgXcQ"');
+  console.log('Usage: node download.js <YouTube URL or Playlist URL>');
+  console.log('\nExamples:');
+  console.log('  Single video:  node download.js "https://www.youtube.com/watch?v=dQw4w9WgXcQ"');
+  console.log('  Playlist:      node download.js "https://www.youtube.com/playlist?list=PLxxxxxx"');
   process.exit(1);
 }
 
