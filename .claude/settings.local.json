@@ -9,7 +9,8 @@
       "Bash(ls:*)",
       "Bash(.\\yt-dlp.exe:*)",
       "Bash(\"C:\\Users\\User\\Desktop\\251209 DownloadMusic\\yt-dlp.exe\" --flat-playlist --print title \"https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf\")",
-      "Bash(\"C:\\Users\\User\\Desktop\\251209 DownloadMusic\\yt-dlp.exe\" --flat-playlist --print title \"https://youtube.com/playlist?list=PLUjIO18xUh6KtI3WbTzz1nbtgZel0tC0S&si=2FVNb_X5ELAtOQ9S\")"
+      "Bash(\"C:\\Users\\User\\Desktop\\251209 DownloadMusic\\yt-dlp.exe\" --flat-playlist --print title \"https://youtube.com/playlist?list=PLUjIO18xUh6KtI3WbTzz1nbtgZel0tC0S&si=2FVNb_X5ELAtOQ9S\")",
+      "Bash(test:*)"
     ],
     "deny": [],
     "ask": []

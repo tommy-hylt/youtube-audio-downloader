@@ -30,6 +30,28 @@ async function downloadAudio(url) {
       }
     }
 
+    // Check for local ffmpeg
+    const ffmpegDir = path.join(__dirname, 'ffmpeg');
+    const ffmpegExe = path.join(ffmpegDir, 'bin', 'ffmpeg.exe');
+    let ffmpegLocation = '';
+    let useConversion = false;
+
+    if (fs.existsSync(ffmpegExe)) {
+      ffmpegLocation = `--ffmpeg-location "${ffmpegDir}\\bin"`;
+      useConversion = true;
+      console.log('Using local ffmpeg');
+    } else {
+      // Try system ffmpeg
+      try {
+        await execPromise('ffmpeg -version');
+        useConversion = true;
+        console.log('Using system ffmpeg');
+      } catch (error) {
+        console.log('FFmpeg not found - downloading without conversion (webm/opus format)');
+        console.log('Run setup-and-run.cmd to download ffmpeg for M4A conversion\n');
+      }
+    }
+
     // Create audios directory if it doesn't exist
     const audiosDir = path.join(__dirname, 'audios');
     if (!fs.existsSync(audiosDir)) {
@@ -44,11 +66,17 @@ async function downloadAudio(url) {
     console.log('Output directory:', audiosDir);
     console.log('Note: Supports both single audios and playlists\n');
 
-    // Use yt-dlp to download audio only (no re-encoding, downloads as-is in m4a/mp4 container)
+    // Use yt-dlp to download audio only (best quality available)
     // --yes-playlist ensures playlists are downloaded fully
-    const command = `"${ytdlpCommand}" -f "bestaudio[ext=m4a]/bestaudio" --yes-playlist -o "${outputTemplate}" "${url}"`;
-
-    console.log('Downloading...\n');
+    // If ffmpeg is available, convert to m4a for better compatibility
+    let command;
+    if (useConversion) {
+      command = `"${ytdlpCommand}" -f "bestaudio" --extract-audio --audio-format m4a --audio-quality 0 ${ffmpegLocation} --yes-playlist -o "${outputTemplate}" "${url}"`;
+      console.log('Downloading and converting to M4A (best quality)...\n');
+    } else {
+      command = `"${ytdlpCommand}" -f "bestaudio*" --yes-playlist -o "${outputTemplate}" "${url}"`;
+      console.log('Downloading in original format (best quality)...\n');
+    }
 
     const { stdout, stderr } = await execPromise(command, {
       maxBuffer: 50 * 1024 * 1024 // 50MB buffer for playlist output
